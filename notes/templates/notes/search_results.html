@@ -1,0 +1,79 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Search notes{% endblock %}
+
+{% block content %}
+    <h1>Search notes</h1>
+    <p class="intro">Filter the PDF library by semester, subject, unit, or topic.</p>
+
+    <section class="panel">
+        <form class="stack" method="get" action="{% url 'notes_search' %}">
+            <div class="field">
+                <label for="semester">Semester</label>
+                <select id="semester" name="semester">
+                    <option value="">All semesters</option>
+                    {% for semester in semesters %}
+                        <option value="{{ semester.id }}"{% if selected_filters.semester == semester.id|stringformat:"s" %} selected{% endif %}>
+                            {{ semester }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="subject">Subject</label>
+                <select id="subject" name="subject">
+                    <option value="">All subjects</option>
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}"{% if selected_filters.subject == subject.id|stringformat:"s" %} selected{% endif %}>
+                            {{ subject }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit">
+                    <option value="">All units</option>
+                    {% for unit in units %}
+                        <option value="{{ unit.id }}"{% if selected_filters.unit == unit.id|stringformat:"s" %} selected{% endif %}>
+                            {{ unit.subject.subject_name }} — Unit {{ unit.unit_number }}: {{ unit.unit_title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="topic">Topic</label>
+                <select id="topic" name="topic">
+                    <option value="">All topics</option>
+                    {% for topic in topics %}
+                        <option value="{{ topic.id }}"{% if selected_filters.topic == topic.id|stringformat:"s" %} selected{% endif %}>
+                            {{ topic.topic_name }} ({{ topic.unit.subject.subject_name }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="actions">
+                <button type="submit">Search</button>
+                <a class="button secondary" href="{% url 'notes_search' %}">Clear filters</a>
+            </div>
+        </form>
+    </section>
+
+    <h2>Results</h2>
+    <section class="stack" aria-label="Search results">
+        {% for note in notes %}
+            <article class="panel">
+                <h3>{{ note.title }}</h3>
+                <p class="meta">
+                    {{ note.semester }} · {{ note.subject.subject_name }} ·
+                    Unit {{ note.unit.unit_number }}: {{ note.unit.unit_title }}
+                    {% if note.topic %} · {{ note.topic.topic_name }}{% endif %}
+                </p>
+                {% if note.description %}<p>{{ note.description }}</p>{% endif %}
+                <a class="button" href="{% url 'notes_download' note.id %}">Download PDF</a>
+            </article>
+        {% empty %}
+            <p class="muted">No notes match these filters.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

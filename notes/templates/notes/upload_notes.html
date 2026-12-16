@@ -1,0 +1,30 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Upload notes{% endblock %}
+
+{% block content %}
+    <h1>Upload PDF notes</h1>
+    <p class="intro">Choose the academic location for your PDF. Only valid PDF files are accepted.</p>
+
+    <section class="panel">
+        <form class="stack" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="message error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<span class="meta">{{ field.help_text }}</span>{% endif %}
+                    {% for error in field.errors %}
+                        <p class="error-text" role="alert">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            <div>
+                <button type="submit">Upload notes</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

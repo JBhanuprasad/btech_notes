@@ -1,0 +1,73 @@
+{% extends "core/notes_base.html" %}
+
+{% block title %}{{ unit.unit_name }}{% endblock %}
+
+{% block content %}
+    <div class="breadcrumbs">
+        <a href="{% url 'semester_notes' %}">Semesters</a><span>/</span>
+        <a href="{% url 'semester_subjects' unit.subject.semester_id %}">{{ unit.subject.semester.semester_name }}</a><span>/</span>
+        <a href="{% url 'subject_units' unit.subject_id %}">{{ unit.subject.subject_name }}</a><span>/</span>
+        <strong>{{ unit.unit_name }}</strong>
+    </div>
+    <section class="page-heading heading-with-action">
+        <div>
+            <p class="eyebrow">{{ unit.subject.semester.semester_name }} · {{ unit.subject.subject_name }}</p>
+            <h1>{{ unit.unit_name }}</h1>
+            <p>Explore topics and the notes shared for this unit.</p>
+        </div>
+        {% if user.is_authenticated %}
+            <a class="button button-dark" href="{% url 'study_material_upload' %}?unit={{ unit.id }}">+ Upload PDF notes</a>
+        {% else %}
+            <a class="button button-dark" href="{% url 'login' %}?next={% url 'study_material_upload' %}?unit={{ unit.id }}">Sign in to upload</a>
+        {% endif %}
+    </section>
+
+    {% if general_notes %}
+        <section class="content-section">
+            <div class="section-heading"><h2>Unit notes</h2></div>
+            <div class="note-grid">
+                {% for note in general_notes %}
+                    <article class="note-card">
+                        <div class="note-card-top"><span class="file-badge">PDF</span><time>{{ note.uploaded_at|date:"M j, Y" }}</time></div>
+                        <h3>{{ note.title }}</h3>
+                        <p>{{ note.subject.subject_name }} <span class="dot">·</span> {{ note.unit.unit_name }}</p>
+                        <div class="card-actions">
+                            <a class="button button-light" href="{% url 'view_study_material' note.id %}" target="_blank" rel="noopener">View PDF</a>
+                            <a class="button button-dark" href="{% url 'download_study_material' note.id %}">Download</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="content-section">
+        <div class="section-heading"><h2>Topics &amp; notes</h2></div>
+        <div class="topic-list">
+            {% for topic in topics %}
+                <article class="topic-card">
+                    <div class="topic-heading">
+                        <div><p class="eyebrow">TOPIC {{ forloop.counter|stringformat:"02d" }}</p><h3>{{ topic.topic_name }}</h3></div>
+                    </div>
+                    {% if topic.description %}<p class="topic-description">{{ topic.description }}</p>{% endif %}
+                    <div class="topic-notes">
+                        {% for note in topic.study_materials.all %}
+                            <div class="topic-note">
+                                <span class="file-badge">PDF</span>
+                                <span class="topic-note-copy"><strong>{{ note.title }}</strong><small>{{ note.subject.subject_name }} · {{ note.unit.unit_name }} · {{ note.uploaded_at|date:"M j, Y" }}</small></span>
+                                <span class="topic-note-actions">
+                                    <a href="{% url 'view_study_material' note.id %}" target="_blank" rel="noopener">View</a>
+                                    <a href="{% url 'download_study_material' note.id %}">Download</a>
+                                </span>
+                            </div>
+                        {% empty %}
+                            <p class="muted">No PDF notes for this topic yet.</p>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="empty-state"><h3>No topics added yet</h3><p>Topics for this unit can be added in the admin.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

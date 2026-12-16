@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Subject Notes</title>
+    <style>
+        :root {
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #172033;
+            background: #eef3ff;
+            --primary: #3157d5;
+            --ink: #172033;
+            --muted: #68748a;
+            --line: #dde4f1;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 100% 0, #dce7ff 0, transparent 24rem),
+                linear-gradient(135deg, #f8faff, #edf2fc);
+        }
+
+        button, input, textarea { font: inherit; }
+
+        .shell {
+            display: grid;
+            grid-template-columns: 238px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            padding: 28px 20px;
+            border-right: 1px solid #e1e6f0;
+            background: rgb(255 255 255 / 92%);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 30px;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #3157d5, #6f83d6);
+            color: #fff;
+            box-shadow: 0 8px 18px rgb(49 87 213 / 22%);
+        }
+
+        .search {
+            width: 100%;
+            margin-bottom: 22px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #f8faff;
+            color: var(--ink);
+        }
+
+        .search:focus,
+        textarea:focus,
+        .title-input:focus,
+        .meta-input:focus {
+            outline: 3px solid #dbe5ff;
+            border-color: #7893ea;
+        }
+
+        .nav-label {
+            margin: 0 0 8px 10px;
+            color: #98a0af;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .subject-list {
+            display: grid;
+            gap: 5px;
+        }
+
+        .subject-button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 10px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: #59647a;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .subject-button.active {
+            background: #edf2ff;
+            color: #3157d5;
+            font-weight: 750;
+        }
+
+        .subject-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            right: 20px;
+            bottom: 24px;
+            left: 20px;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        main {
+            min-width: 0;
+            padding: 34px clamp(24px, 5vw, 70px) 60px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: clamp(1.6rem, 3vw, 2.15rem);
+            letter-spacing: -0.035em;
+        }
+
+        .topbar p {
+            margin: 5px 0 0;
+            color: var(--muted);
+        }
+
+        .print-button {
+            padding: 11px 15px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 750;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgb(49 87 213 / 16%);
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 240px;
+            gap: 20px;
+        }
+
+        .note-card,
+        .info-card {
+            border: 1px solid #e3e8f2;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 14px 38px rgb(53 73 118 / 8%);
+        }
+
+        .note-card {
+            min-height: 650px;
+            overflow: hidden;
+        }
+
+        .note-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            padding: 24px 28px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field label {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .title-input,
+        .meta-input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-bottom-color: #dfe5ef;
+            border-radius: 7px 7px 0 0;
+            background: #fbfcff;
+            color: var(--ink);
+        }
+
+        .title-input {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 520px;
+            padding: 26px 28px;
+            border: 0;
+            resize: vertical;
+            color: #263248;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        textarea:focus {
+            outline-offset: -4px;
+        }
+
+        .aside {
+            display: grid;
+            align-content: start;
+            gap: 14px;
+        }
+
+        .info-card {
+            padding: 18px;
+        }
+
+        .info-card h2 {
+            margin: 0 0 12px;
+            font-size: 0.88rem;
+        }
+
+        .progress-track {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: #edf0f6;
+        }
+
+        .progress-fill {
+            width: 68%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #3157d5, #7c91de);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .tag {
+            padding: 6px 8px;
+            border-radius: 7px;
+            background: #eff3ff;
+            color: #3157d5;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .resource {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 9px 0;
+            border-top: 1px solid #edf0f5;
+            color: #59647a;
+            font-size: 0.82rem;
+        }
+
+        .resource:first-of-type { border-top: 0; }
+
+        .resource {
+            text-decoration: none;
+        }
+
+        .resource-name {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .pdf-upload {
+            display: grid;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .pdf-upload select,
+        .pdf-upload input[type="text"],
+        .pdf-upload input[type="file"] {
+            width: 100%;
+            min-height: 38px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 0.78rem;
+        }
+
+        .pdf-upload select,
+        .pdf-upload input[type="text"] {
+            padding: 8px 9px;
+        }
+
+        .pdf-upload input[type="file"] {
+            padding: 5px;
+        }
+
+        .pdf-upload button {
+            min-height: 38px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 750;
+            cursor: pointer;
+        }
+
+        .upload-message,
+        .upload-error {
+            margin: 8px 0 0;
+            font-size: 0.76rem;
+        }
+
+        .upload-message { color: #047857; }
+        .upload-error { color: #b42318; }
+
+        .empty-resource {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .pdf-icon {
+            display: grid;
+            width: 34px;
+            height: 38px;
+            place-items: center;
+            border-radius: 6px;
+            background: #fff0f0;
+            color: #d84a4a;
+            font-size: 0.66rem;
+            font-weight: 900;
+        }
+
+        .todo-form {
+            display: grid;
+            grid-template-columns: 1fr 34px;
+            gap: 7px;
+            margin-bottom: 10px;
+        }
+
+        .todo-date {
+            grid-column: 1 / -1;
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            color: var(--muted);
+        }
+
+        .todo-input {
+            min-width: 0;
+            width: 100%;
+            padding: 8px 9px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            color: var(--ink);
+        }
+
+        .todo-input:focus {
+            outline: 3px solid #dbe5ff;
+            border-color: #7893ea;
+        }
+
+        .todo-add {
+            flex: 0 0 34px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .todo-list {
+            display: grid;
+            gap: 9px;
+        }
+
+        .todo-item {
+            display: grid;
+            grid-template-columns: 16px minmax(0, 1fr) 20px;
+            align-items: start;
+            gap: 8px;
+            color: #59647a;
+            font-size: 0.82rem;
+            line-height: 1.35;
+        }
+
+        .todo-item input {
+            margin: 2px 0 0;
+            accent-color: var(--primary);
+        }
+
+        .todo-item.done span {
+            color: #98a0af;
+            text-decoration: line-through;
+        }
+
+        .todo-copy {
+            display: grid;
+            gap: 3px;
+        }
+
+        .todo-due {
+            color: #98a0af;
+            font-size: 0.68rem;
+            text-decoration: none;
+        }
+
+        .clear-completed {
+            width: 100%;
+            margin-top: 10px;
+            padding: 7px;
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            background: #fff;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.76rem;
+        }
+
+        .todo-remove {
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            color: #98a0af;
+            cursor: pointer;
+            line-height: 20px;
+        }
+
+        .todo-remove:hover {
+            background: #f3f5f9;
+            color: #d84a4a;
+        }
+
+        @media (max-width: 900px) {
+            .shell { grid-template-columns: 190px minmax(0, 1fr); }
+            .workspace { grid-template-columns: 1fr; }
+            .aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 680px) {
+            .shell { display: block; }
+            .sidebar {
+                position: static;
+                height: auto;
+                border-right: 0;
+                border-bottom: 1px solid #e1e6f0;
+            }
+            .subject-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .sidebar-footer { display: none; }
+            main { padding: 24px 14px 40px; }
+            .topbar { align-items: flex-start; }
+            .topbar p { display: none; }
+            .workspace { display: block; }
+            .note-header { grid-template-columns: 1fr; }
+            textarea { min-height: 430px; }
+            .aside { grid-template-columns: 1fr; margin-top: 14px; }
+        }
+
+        @media print {
+            @page { size: A4; margin: 12mm; }
+            body { background: #fff; }
+            .shell { display: block; }
+            .sidebar, .topbar, .todo-form, .todo-remove { display: none !important; }
+            main { padding: 0; }
+            .workspace {
+                grid-template-columns: 1fr 48mm;
+                gap: 5mm;
+            }
+            .note-card {
+                min-height: 250mm;
+                border: 0;
+                box-shadow: none;
+            }
+            textarea {
+                min-height: 230mm;
+                resize: none;
+            }
+            .aside { gap: 3mm; }
+            .info-card {
+                break-inside: avoid;
+                box-shadow: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">N</span>
+                <span>Study Notes</span>
+            </div>
+
+            <input class="search" id="subjectSearch" type="search" placeholder="Search subjects" aria-label="Search subjects">
+
+            <p class="nav-label">Subjects</p>
+            <nav class="subject-list" id="subjectList" aria-label="Student subjects">
+                <button class="subject-button active" type="button" data-subject="Mathematics">
+                    <span class="subject-dot"></span> Mathematics
+                </button>
+                <button class="subject-button" type="button" data-subject="Physics">
+                    <span class="subject-dot"></span> Physics
+                </button>
+                <button class="subject-button" type="button" data-subject="Chemistry">
+                    <span class="subject-dot"></span> Chemistry
+                </button>
+                <button class="subject-button" type="button" data-subject="Computer Science">
+                    <span class="subject-dot"></span> Computer Science
+                </button>
+                <button class="subject-button" type="button" data-subject="English">
+                    <span class="subject-dot"></span> English
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">Academic year 2026-27</div>
+        </aside>
+
+        <main>
+            <header class="topbar">
+                <div>
+                    <h1 id="pageSubject">Mathematics Notes</h1>
+                    <p id="saveStatus">Saved automatically in this browser</p>
+                </div>
+                <button class="print-button" type="button" id="printNotes">Save as PDF</button>
+            </header>
+
+            <div class="workspace">
+                <article class="note-card">
+                    <header class="note-header">
+                        <div class="field">
+                            <label for="noteTitle">Topic title</label>
+                            <input class="title-input" id="noteTitle" value="Quadratic Equations">
+                        </div>
+                        <div class="field">
+                            <label for="noteMeta">Date / Chapter</label>
+                            <input class="meta-input" id="noteMeta" value="Chapter 4 · 15 December 2026">
+                        </div>
+                    </header>
+                    <textarea id="notesArea" aria-label="Subject notes">Quadratic Equations
+
+A quadratic equation is an equation of the form:
+
+ax² + bx + c = 0, where a ≠ 0
+
+Key formulas
+• Discriminant: D = b² - 4ac
+• Roots: x = (-b ± √D) / 2a
+
+Types of roots
+• D > 0: Two distinct real roots
+• D = 0: Two equal real roots
+• D < 0: No real roots
+
+Example
+Solve x² - 5x + 6 = 0
+
+D = (-5)² - 4(1)(6) = 25 - 24 = 1
+x = (5 ± √1) / 2
+Therefore, x = 3 or x = 2</textarea>
+                </article>
+
+                <aside class="aside">
+                    <section class="info-card">
+                        <h2>Study to-do</h2>
+                        <form class="todo-form" id="todoForm">
+                            <input class="todo-input" id="todoInput" type="text"
+                                   placeholder="Add a task" aria-label="Add a study task">
+                            <button class="todo-add" type="submit" aria-label="Add task">+</button>
+                            <input class="todo-date" id="todoDate" type="date" aria-label="Task due date">
+                        </form>
+                        <div class="todo-list" id="todoList"></div>
+                        <button class="clear-completed" id="clearCompleted" type="button">Clear completed tasks</button>
+                    </section>
+
+                    <section class="info-card">
+                        <h2>Chapter progress</h2>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-label">
+                            <span>Completed</span>
+                            <strong id="progressText">0%</strong>
+                        </div>
+                    </section>
+
+                    <section class="info-card">
+                        <h2>Study tags</h2>
+                        <div class="tag-list">
+                            <span class="tag">Formula</span>
+                            <span class="tag">Important</span>
+                            <span class="tag">Exam</span>
+                        </div>
+                    </section>
+
+                    <section class="info-card">
+                        <h2>Reference PDFs</h2>
+                        <div id="pdfResources">
+                            {% for note in subject_notes %}
+                                <a class="resource pdf-resource"
+                                   data-subject="{{ note.display_subject }}"
+                                   href="{{ note.pdf.url }}"
+                                   target="_blank"
+                                   rel="noopener">
+                                    <span class="pdf-icon">PDF</span>
+                                    <span class="resource-name">{{ note.title }}</span>
+                                </a>
+                            {% endfor %}
+                            <p class="empty-resource" id="emptyResources">No PDFs uploaded for this subject.</p>
+                        </div>
+
+                        <form class="pdf-upload" method="post"
+                              enctype="multipart/form-data">
+                            {% csrf_token %}
+                            {{ note_form.subject }}
+                            {{ note_form.title }}
+                            {{ note_form.pdf }}
+                            {% if note_form.errors %}
+                                {% for field in note_form %}
+                                    {% for error in field.errors %}
+                                        <p class="upload-error">{{ error }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            {% endif %}
+                            {% for message in messages %}
+                                <p class="upload-message">{{ message }}</p>
+                            {% endfor %}
+                            <button type="submit">Upload PDF</button>
+                        </form>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const subjectButtons = document.querySelectorAll(".subject-button");
+        const subjectSearch = document.getElementById("subjectSearch");
+        const pageSubject = document.getElementById("pageSubject");
+        const noteTitle = document.getElementById("noteTitle");
+        const notesArea = document.getElementById("notesArea");
+        const noteMeta = document.getElementById("noteMeta");
+        const saveStatus = document.getElementById("saveStatus");
+        const todoForm = document.getElementById("todoForm");
+        const todoInput = document.getElementById("todoInput");
+        const todoDate = document.getElementById("todoDate");
+        const todoList = document.getElementById("todoList");
+        const progressFill = document.getElementById("progressFill");
+        const progressText = document.getElementById("progressText");
+        const initialTitle = noteTitle.value;
+        const initialMeta = noteMeta.value;
+        const initialContent = notesArea.value;
+        let currentSubject = "Mathematics";
+        let tasks = [];
+
+        function notesKey(subject) {
+            return "student-notes:" + subject;
+        }
+
+        function taskKey(subject) {
+            return "student-tasks:" + subject;
+        }
+
+        function saveNotes() {
+            localStorage.setItem(notesKey(currentSubject), JSON.stringify({
+                title: noteTitle.value,
+                meta: noteMeta.value,
+                content: notesArea.value
+            }));
+            saveStatus.textContent = "Saved just now";
+        }
+
+        function loadSubject(subject) {
+            currentSubject = subject;
+            pageSubject.textContent = subject + " Notes";
+            const subjectSelect = document.querySelector(
+                '.pdf-upload select[name="subject"]'
+            );
+            if (subjectSelect) subjectSelect.value = subject;
+
+            const resources = document.querySelectorAll(".pdf-resource");
+            let visibleResources = 0;
+            resources.forEach((resource) => {
+                const matches = resource.dataset.subject === subject;
+                resource.hidden = !matches;
+                if (matches) visibleResources += 1;
+            });
+            document.getElementById("emptyResources").hidden =
+                visibleResources > 0;
+
+            const saved = localStorage.getItem(notesKey(subject));
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    noteTitle.value = data.title || subject + " - New Topic";
+                    noteMeta.value = data.meta || "";
+                    notesArea.value = data.content || "";
+                } catch (error) {
+                    localStorage.removeItem(notesKey(subject));
+                }
+            } else {
+                if (subject === "Mathematics") {
+                    noteTitle.value = initialTitle;
+                    noteMeta.value = initialMeta;
+                    notesArea.value = initialContent;
+                } else {
+                    noteTitle.value = subject + " - New Topic";
+                    noteMeta.value = "Chapter 1 · 15 December 2026";
+                    notesArea.value = "";
+                }
+            }
+
+            try {
+                tasks = JSON.parse(localStorage.getItem(taskKey(subject))) || [];
+            } catch (error) {
+                tasks = [];
+            }
+            renderTasks();
+            saveStatus.textContent = "Saved automatically in this browser";
+        }
+
+        function saveTasks() {
+            localStorage.setItem(taskKey(currentSubject), JSON.stringify(tasks));
+        }
+
+        function renderTasks() {
+            todoList.replaceChildren();
+            const completed = tasks.filter((task) => task.done).length;
+            const percent = tasks.length === 0 ? 0 : Math.round((completed / tasks.length) * 100);
+            progressFill.style.width = percent + "%";
+            progressText.textContent = percent + "%";
+
+            if (tasks.length === 0) {
+                const empty = document.createElement("span");
+                empty.style.color = "#98a0af";
+                empty.style.fontSize = "0.82rem";
+                empty.textContent = "No tasks yet";
+                todoList.appendChild(empty);
+                return;
+            }
+
+            tasks.forEach((task, index) => {
+                const item = document.createElement("label");
+                item.className = "todo-item" + (task.done ? " done" : "");
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = task.done;
+                checkbox.addEventListener("change", () => {
+                    tasks[index].done = checkbox.checked;
+                    saveTasks();
+                    renderTasks();
+                });
+
+                const copy = document.createElement("span");
+                copy.className = "todo-copy";
+
+                const text = document.createElement("span");
+                text.textContent = task.text;
+                copy.appendChild(text);
+
+                if (task.due) {
+                    const due = document.createElement("span");
+                    due.className = "todo-due";
+                    due.textContent = "Due " + task.due;
+                    copy.appendChild(due);
+                }
+
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "todo-remove";
+                remove.textContent = "×";
+                remove.setAttribute("aria-label", "Remove task");
+                remove.addEventListener("click", (event) => {
+                    event.preventDefault();
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    renderTasks();
+                });
+
+                item.append(checkbox, copy, remove);
+                todoList.appendChild(item);
+            });
+        }
+
+        subjectButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                subjectButtons.forEach((item) => item.classList.remove("active"));
+                button.classList.add("active");
+                loadSubject(button.dataset.subject);
+            });
+        });
+
+        subjectSearch.addEventListener("input", (event) => {
+            const query = event.target.value.toLowerCase();
+            subjectButtons.forEach((button) => {
+                button.hidden = !button.textContent.toLowerCase().includes(query);
+            });
+        });
+
+        noteTitle.addEventListener("input", saveNotes);
+        noteMeta.addEventListener("input", saveNotes);
+        notesArea.addEventListener("input", saveNotes);
+        todoForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const text = todoInput.value.trim();
+            if (!text) return;
+            tasks.push({ text, due: todoDate.value, done: false });
+            todoInput.value = "";
+            todoDate.value = "";
+            saveTasks();
+            renderTasks();
+        });
+        document.getElementById("clearCompleted").addEventListener("click", () => {
+            tasks = tasks.filter((task) => !task.done);
+            saveTasks();
+            renderTasks();
+        });
+        loadSubject("Mathematics");
+        document.getElementById("printNotes").addEventListener("click", () => window.print());
+    </script>
+</body>
+</html>

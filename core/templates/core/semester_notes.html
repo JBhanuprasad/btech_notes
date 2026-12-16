@@ -1,0 +1,71 @@
+{% extends "core/notes_base.html" %}
+
+{% block title %}Browse notes{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <p class="eyebrow">YOUR STUDY LIBRARY</p>
+        <h1>Find the notes you need.</h1>
+        <p class="hero-copy">Browse by semester, follow a subject to its units and topics, or search the whole library.</p>
+        <form class="search-form" method="get" action="{% url 'semester_notes' %}">
+            <label class="sr-only" for="notes-search">Search subjects or PDF titles</label>
+            <input id="notes-search" type="search" name="q" value="{{ query }}" placeholder="Search subject names or PDF titles">
+            <button type="submit">Search notes</button>
+        </form>
+    </section>
+
+    {% if query %}
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SEARCH RESULTS</p>
+                    <h2>Matches for “{{ query }}”</h2>
+                </div>
+                <a class="text-link" href="{% url 'semester_notes' %}">Clear search</a>
+            </div>
+            <div class="note-grid">
+                {% for note in notes %}
+                    <article class="note-card">
+                        <div class="note-card-top">
+                            <span class="file-badge">PDF</span>
+                            <time>{{ note.uploaded_at|date:"M j, Y" }}</time>
+                        </div>
+                        <h3>{{ note.title }}</h3>
+                        <p>{{ note.subject.subject_name }} <span class="dot">·</span> {{ note.unit.unit_name }}</p>
+                        <p class="muted">{{ note.semester.semester_name }}</p>
+                        <div class="card-actions">
+                            <a class="button button-light" href="{% url 'view_study_material' note.id %}" target="_blank" rel="noopener">View PDF</a>
+                            <a class="button button-dark" href="{% url 'download_study_material' note.id %}">Download</a>
+                        </div>
+                    </article>
+                {% empty %}
+                    <div class="empty-state"><h3>No matching notes yet</h3><p>Try a different subject or title.</p></div>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">BROWSE YOUR COURSES</p>
+                    <h2>Choose a semester</h2>
+                </div>
+                <span class="section-note">Eight semesters, one organized library</span>
+            </div>
+            <div class="semester-grid">
+                {% for semester in semesters %}
+                    <a class="semester-card" href="{% url 'semester_subjects' semester.id %}">
+                        <span class="semester-number">{{ semester.semester_number|stringformat:"02d" }}</span>
+                        <span class="semester-copy">
+                            <strong>{{ semester.semester_name }}</strong>
+                            <small>{{ semester.subjects.count }} subject{{ semester.subjects.count|pluralize }}</small>
+                        </span>
+                        <span class="card-arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                {% empty %}
+                    <div class="empty-state"><h3>Semesters are being prepared</h3><p>Please check back soon.</p></div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}

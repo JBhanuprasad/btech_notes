@@ -1,0 +1,35 @@
+{% extends "core/notes_base.html" %}
+
+{% block title %}{{ semester.semester_name }}{% endblock %}
+
+{% block content %}
+    <div class="breadcrumbs">
+        <a href="{% url 'semester_notes' %}">Semesters</a><span>/</span><strong>{{ semester.semester_name }}</strong>
+    </div>
+    <section class="page-heading">
+        <p class="eyebrow">COURSE LIBRARY</p>
+        <h1>{{ semester.semester_name }}</h1>
+        <p>Select a subject to browse its units and study topics.</p>
+    </section>
+    <section class="content-section">
+        <div class="section-heading">
+            <h2>Subjects</h2>
+            <span class="section-note">{{ subjects|length }} subject{{ subjects|length|pluralize }}</span>
+        </div>
+        <div class="subject-grid">
+            {% for subject in subjects %}
+                <a class="subject-card" href="{% url 'subject_units' subject.id %}">
+                    <span class="subject-icon">{{ subject.subject_name|first|upper }}</span>
+                    <span class="subject-copy">
+                        <small>{{ subject.subject_code }}</small>
+                        <strong>{{ subject.subject_name }}</strong>
+                        <span>{{ subject.unit_count }} unit{{ subject.unit_count|pluralize }}</span>
+                    </span>
+                    <span class="card-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+            {% empty %}
+                <div class="empty-state"><h3>No subjects added yet</h3><p>Subjects for this semester can be added in the admin.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

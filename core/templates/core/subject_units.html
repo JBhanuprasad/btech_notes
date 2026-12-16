@@ -1,0 +1,35 @@
+{% extends "core/notes_base.html" %}
+
+{% block title %}{{ subject.subject_name }}{% endblock %}
+
+{% block content %}
+    <div class="breadcrumbs">
+        <a href="{% url 'semester_notes' %}">Semesters</a><span>/</span>
+        <a href="{% url 'semester_subjects' subject.semester_id %}">{{ subject.semester.semester_name }}</a><span>/</span>
+        <strong>{{ subject.subject_name }}</strong>
+    </div>
+    <section class="page-heading">
+        <p class="eyebrow">{{ subject.subject_code }} · {{ subject.semester.semester_name }}</p>
+        <h1>{{ subject.subject_name }}</h1>
+        <p>Choose a unit to explore its topics and PDF notes.</p>
+    </section>
+    <section class="content-section">
+        <div class="section-heading">
+            <h2>Course units</h2>
+            {% if user.is_authenticated %}
+                <a class="button button-dark" href="{% url 'study_material_upload' %}?subject={{ subject.id }}">Upload notes</a>
+            {% endif %}
+        </div>
+        <div class="unit-grid">
+            {% for unit in units %}
+                <a class="unit-card" href="{% url 'unit_topics' unit.id %}">
+                    <span class="unit-label">UNIT {{ unit.unit_number|stringformat:"02d" }}</span>
+                    <strong>{{ unit.unit_name }}</strong>
+                    <span class="muted">{{ unit.topic_count }} topic{{ unit.topic_count|pluralize }}</span>
+                </a>
+            {% empty %}
+                <div class="empty-state"><h3>No units added yet</h3><p>Units for this subject can be added in the admin.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

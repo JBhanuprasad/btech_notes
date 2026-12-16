@@ -1,0 +1,20 @@
+{% extends "notes/base.html" %}
+
+{% block title %}{{ semester.semester_name }}{% endblock %}
+
+{% block content %}
+    <p class="meta"><a href="{% url 'notes_dashboard' %}">Semesters</a> / {{ semester }}</p>
+    <h1>{{ semester.semester_name }}</h1>
+    <p class="intro">Select a subject to view its units and uploaded notes.</p>
+
+    <section class="grid" aria-label="Subjects">
+        {% for subject in subjects %}
+            <a class="card" href="{% url 'notes_subject_units' subject.id %}">
+                <h2>{{ subject.subject_name }}</h2>
+                <p>{{ subject.subject_code }}</p>
+            </a>
+        {% empty %}
+            <p class="muted">No subjects have been added to this semester.</p>
+        {% endfor %}
+    </section>
+{% endblock %}

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in</title>
+    <style>
+        :root {
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #18212f;
+            background: #f5f2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            display: grid;
+            min-height: 100vh;
+            place-items: center;
+            margin: 0;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 15% 15%, #bfdbfe 0, transparent 32%),
+                radial-gradient(circle at 85% 85%, #fbcfe8 0, transparent 30%),
+                linear-gradient(135deg, #f8fafc, #f3e8ff);
+        }
+
+        .login-card {
+            width: min(100%, 430px);
+            padding: 34px;
+            border: 1px solid rgb(255 255 255 / 75%);
+            border-radius: 22px;
+            background: rgb(255 255 255 / 92%);
+            box-shadow: 0 24px 70px rgb(46 31 94 / 16%);
+            animation: float-in 550ms ease-out both;
+        }
+
+        @keyframes float-in {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .mark {
+            display: grid;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 22px;
+            place-items: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 800;
+        }
+
+        .eyebrow {
+            margin: 0 0 7px;
+            color: #6d28d9;
+            font-size: 0.8rem;
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: -0.04em;
+        }
+
+        .intro {
+            margin: 9px 0 24px;
+            color: #667085;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 650;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d5d2e3;
+            border-radius: 10px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 3px solid #e9ddff;
+            border-color: #7c3aed;
+        }
+
+        .errors {
+            margin: 0;
+            color: #b42318;
+            font-size: 0.88rem;
+        }
+
+        .form-error {
+            margin: 12px 0 0;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: #fef3f2;
+            color: #b42318;
+            font-size: 0.9rem;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px 16px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(100deg, #7c3aed, #2563eb);
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 160ms ease, box-shadow 160ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 20px rgb(91 54 180 / 22%);
+        }
+
+        .secure-note {
+            margin: 18px 0 0;
+            color: #667085;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .login-card {
+                padding: 26px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="login-card">
+        <div class="mark" aria-hidden="true">C</div>
+        <p class="eyebrow">Campus portal</p>
+        <h1>Welcome back</h1>
+        <p class="intro">Sign in with your account username or email to continue.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            {% if redirect_field_value %}
+                <input type="hidden" name="{{ redirect_field_name }}"
+                       value="{{ redirect_field_value }}">
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="field">
+                {{ form.username.label_tag }}
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <p class="errors" role="alert">{{ form.username.errors }}</p>
+                {% endif %}
+            </div>
+
+            <div class="field">
+                {{ form.password.label_tag }}
+                {{ form.password }}
+                {% if form.password.errors %}
+                    <p class="errors" role="alert">{{ form.password.errors }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit">Sign in and continue</button>
+        </form>
+
+        <p class="secure-note">Use the username or email and password for your Django account.</p>
+    </main>
+</body>
+</html>

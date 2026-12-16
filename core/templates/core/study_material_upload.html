@@ -1,0 +1,34 @@
+{% extends "core/notes_base.html" %}
+
+{% block title %}Upload notes{% endblock %}
+
+{% block content %}
+    <div class="breadcrumbs"><a href="{% url 'semester_notes' %}">Semesters</a><span>/</span><strong>Upload notes</strong></div>
+    <section class="page-heading">
+        <p class="eyebrow">CONTRIBUTE TO THE LIBRARY</p>
+        <h1>Upload study notes</h1>
+        <p>Add a PDF with its semester, subject, unit, and optional topic so others can find it.</p>
+    </section>
+    <section class="upload-panel">
+        <form method="post" enctype="multipart/form-data" class="upload-form">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-field{% if field.name == 'description' %} form-field-wide{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="required-mark">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-footer">
+                <p>PDF files only. Please upload material you have permission to share.</p>
+                <button class="button button-dark" type="submit">Upload PDF notes</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

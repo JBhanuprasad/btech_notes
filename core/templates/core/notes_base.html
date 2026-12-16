@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Semester Notes{% endblock %} | Campus Notes</title>
+    <link rel="stylesheet" href="{% static 'core/css/notes.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'semester_notes' %}">
+            <span class="brand-mark">CN</span>
+            <span>Campus Notes<small>Study smarter, semester by semester</small></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            <a href="{% url 'semester_notes' %}">Semesters</a>
+            <a href="{% url 'student_notes' %}">Reference PDFs</a>
+            {% if user.is_authenticated %}
+                <a class="nav-cta" href="{% url 'study_material_upload' %}">Upload notes</a>
+            {% else %}
+                <a class="nav-cta" href="{% url 'login' %}?next={% url 'study_material_upload' %}">Sign in to upload</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="page-shell">
+        {% if messages %}
+            <div class="messages" role="status">
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">A calmer way to find your course notes.</footer>
+</body>
+</html>
