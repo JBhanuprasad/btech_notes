@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>B.Tech Departments</title>
+    <style>
+        body {
+            background-color: #faf0e8;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            margin: 0;
+        }
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #777;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .top-bar h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .logout, .department-link {
+            border: 1px solid #777;
+            border-radius: 3px;
+            padding: 10px 15px;
+            text-decoration: none;
+        }
+        .logout {
+            color: #b00;
+        }
+        .department-link {
+            display: block;
+            margin-bottom: 12px;
+            background: #fff;
+            color: #111;
+        }
+        .department-link:hover, .logout:hover {
+            background: #e2e2e2;
+        }
+        .notice {
+            color: #555;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <div class="top-bar">
+            <h1>JNTUA CEA B.Tech Notes</h1>
+            <a href="{% url 'student_logout' %}" class="logout">Logout</a>
+        </div>
+        <p class="notice">Choose your department to view its R23 semesters, verified subjects, and uploaded notes.</p>
+        {% for department in departments %}
+            <a class="department-link" href="{% url 'department_semesters' department.slug %}">
+                {{ department.name }}
+            </a>
+        {% empty %}
+            <p class="notice">No departments are available yet.</p>
+        {% endfor %}
+    </main>
+</body>
+</html>

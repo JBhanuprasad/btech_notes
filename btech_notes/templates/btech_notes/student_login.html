@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Login Form</title>
+    <style>
+        body {
+            background-color: #faf0e8;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-container {
+            width: 500px;
+            padding: 30px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 8px;
+            color: #000;
+        }
+        .header p {
+            font-size: 18px;
+            color: #222;
+            margin-top: 0;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .form-row label {
+            width: 150px;
+            font-size: 18px;
+            color: #000;
+        }
+        .form-row input {
+            flex: 1;
+            height: 36px;
+            padding: 5px 10px;
+            font-size: 16px;
+            border: 1px solid #777;
+            border-radius: 3px;
+            background-color: #fff;
+        }
+        .login-btn {
+            margin-top: 15px;
+            padding: 10px 40px;
+            font-size: 16px;
+            background-color: #efefef;
+            border: 1px solid #777;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .login-btn:hover {
+            background-color: #e2e2e2;
+        }
+        .error {
+            color: red;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <h1>Student Login Form</h1>
+            <p>Please fill below detail to login</p>
+        </div>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="email">Email Id</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-row">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+</body>
+</html>
